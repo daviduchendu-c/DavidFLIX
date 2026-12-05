@@ -44,9 +44,14 @@ const LoginPage = () => {
 				</div>
 
 				<div>
-					<label htmlFor='password' className='field-label'>
-						Password
-					</label>
+					<div className='flex items-baseline justify-between'>
+						<label htmlFor='password' className='field-label'>
+							Password
+						</label>
+						<Link to={"/forgot-password"} className='text-sm font-semibold text-link hover:text-link-hover'>
+							Forgot password?
+						</Link>
+					</div>
 					<input
 						type='password'
 						className='field'

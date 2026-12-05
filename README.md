@@ -14,6 +14,12 @@ MONGODB_URI=your_mongodb_uri
 NODE_ENV=development
 JWT_SECRET=your_jwt_secret
 TMDB_API_KEY=your_tmdb_read_access_token   # the v4 "API Read Access Token", sent as a Bearer token
+CLIENT_URL=http://localhost:5173            # base URL used in password-reset links
+SMTP_HOST=smtp.example.com                  # leave unset locally: reset emails are printed to the console
+SMTP_PORT=587
+SMTP_USER=your_smtp_user
+SMTP_PASS=your_smtp_password
+EMAIL_FROM=DavidFLIX <no-reply@example.com>
 ```
 
 ## Run it locally
@@ -41,6 +47,7 @@ All routes except auth require the `jwt-davidflix` cookie set by sign-up or logi
 |---|---|
 | `POST /api/v1/auth/signup` · `login` · `logout` | Account |
 | `GET /api/v1/auth/authCheck` | Current user |
+| `POST /api/v1/auth/forgot-password` � `reset-password/:token` | Email a one-hour reset link / set a new password |
 | `GET /api/v1/{movie,tv}/trending` | One random trending title |
 | `GET /api/v1/{movie,tv}/:category` | `now_playing`, `top_rated`, `popular`, `upcoming` / `airing_today`, `on_the_air`, … |
 | `GET /api/v1/{movie,tv}/:id/{details,trailers,similar}` | Title page data |

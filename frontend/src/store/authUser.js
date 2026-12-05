@@ -8,6 +8,8 @@ export const useAuthStore = create((set) => ({
 	isCheckingAuth: true,
 	isLoggingOut: false,
 	isLoggingIn: false,
+	isSendingReset: false,
+	isResettingPassword: false,
 	signup: async (credentials) => {
 		set({ isSigningUp: true });
 		try {
@@ -38,6 +40,31 @@ export const useAuthStore = create((set) => ({
 		} catch (error) {
 			set({ isLoggingOut: false });
 			toast.error(error.response?.data?.message || "Logout failed");
+		}
+	},
+	forgotPassword: async (email) => {
+		set({ isSendingReset: true });
+		try {
+			await axios.post("/api/v1/auth/forgot-password", { email });
+			set({ isSendingReset: false });
+			return true;
+		} catch (error) {
+			set({ isSendingReset: false });
+			toast.error(error.response?.data?.message || "Could not send reset link");
+			return false;
+		}
+	},
+	resetPassword: async (token, password) => {
+		set({ isResettingPassword: true });
+		try {
+			await axios.post(`/api/v1/auth/reset-password/${token}`, { password });
+			set({ isResettingPassword: false });
+			toast.success("Password updated. Sign in with your new password");
+			return true;
+		} catch (error) {
+			set({ isResettingPassword: false });
+			toast.error(error.response?.data?.message || "Could not reset password");
+			return false;
 		}
 	},
 	authCheck: async () => {

@@ -1,7 +1,7 @@
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
 
-// Shared shell for the sign-in and sign-up pages: grid-field page, one centred card.
+// Shared shell for the sign-in, sign-up and password-reset pages: grid-field page, one centred card.
 const AuthLayout = ({ eyebrow, title, children, footer }) => {
 	return (
 		<div className='grid-field min-h-screen w-full bg-surface-page'>

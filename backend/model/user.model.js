@@ -22,7 +22,10 @@
         searchHistory: {
             type: Array,
             default: []
-        }
+        },
+        // SHA-256 of the emailed reset token; the raw token is never stored
+        resetPasswordToken: String,
+        resetPasswordExpiresAt: Date,
     })
 
     const User = mongoose.model('User', userSchema);
