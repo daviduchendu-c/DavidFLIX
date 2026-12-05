@@ -23,7 +23,8 @@ function App() {
 	if (isCheckingAuth) {
 		return (
 			<div className='flex h-screen items-center justify-center bg-surface-page'>
-				<img src='/logo-mark.svg' alt='Loading WorldFLIX' className='size-14 animate-pulse' />
+				<img src='/logo-light.svg' alt='Loading WorldFLIX' className='h-8 animate-pulse dark:hidden' />
+				<img src='/logo.svg' alt='Loading WorldFLIX' className='hidden h-8 animate-pulse dark:block' />
 			</div>
 		);
 	}

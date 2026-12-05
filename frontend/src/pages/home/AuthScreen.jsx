@@ -57,12 +57,7 @@ const AuthScreen = () => {
 			{/* hero: a quiet centred column, then the loud thing, a globe of this week's titles */}
 			<div className='grid-field border-b border-line-subtle'>
 				<header className='reveal-soft mx-auto flex max-w-layout items-center justify-between px-4 py-4 md:px-8'>
-					<div className='sm:hidden'>
-						<Logo />
-					</div>
-					<div className='hidden sm:block'>
-						<Logo size='lg' />
-					</div>
+					<Logo size='lg' />
 					<div className='flex items-center gap-2'>
 						<ThemeToggle />
 						<Link to={"/login"} className='btn-ghost btn-sm whitespace-nowrap'>

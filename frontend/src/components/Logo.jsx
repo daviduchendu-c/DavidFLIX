@@ -1,20 +1,17 @@
 import { Link } from "react-router-dom";
 
-// Navbar lockup: 32px badge, 8px gap, wordmark — the same proportions the
-// design system uses for its own NavBar logo. Below `sm` only the badge shows.
+// Wordmark only. The round badge (logo-mark.svg) is kept for the favicon and
+// app icon, not shown on pages. `compact` is the smaller size for headers that
+// also carry icon buttons.
 const Logo = ({ to = "/", size = "md", compact = false }) => {
-	const markClass = size === "lg" ? "size-10" : "size-8";
-	const wordClass = size === "lg" ? "h-6 sm:h-7" : "h-4 sm:h-5";
-	// compact: badge only until `sm`, for headers that also carry icon buttons
-	const showAt = compact ? "sm:block" : "min-[380px]:block";
-	const showDarkAt = compact ? "dark:sm:block" : "dark:min-[380px]:block";
+	const wordClass =
+		size === "lg" ? "h-5 sm:h-7" : compact ? "h-3.5 sm:h-5" : "h-4 sm:h-5";
 
 	return (
-		<Link to={to} className='flex shrink-0 items-center gap-2' aria-label='WorldFLIX home'>
-			<img src='/logo-mark.svg' alt='' className={markClass} />
+		<Link to={to} className='flex shrink-0 items-center' aria-label='WorldFLIX home'>
 			{/* Ink wordmark on light surfaces, off-white wordmark inside any .iwd-dark scope. */}
-			<img src='/logo-light.svg' alt='WorldFLIX' className={`${wordClass} hidden w-auto ${showAt} dark:!hidden`} />
-			<img src='/logo.svg' alt='WorldFLIX' className={`${wordClass} hidden w-auto ${showDarkAt}`} />
+			<img src='/logo-light.svg' alt='WorldFLIX' className={`${wordClass} w-auto dark:hidden`} />
+			<img src='/logo.svg' alt='WorldFLIX' className={`${wordClass} hidden w-auto dark:block`} />
 		</Link>
 	);
 };

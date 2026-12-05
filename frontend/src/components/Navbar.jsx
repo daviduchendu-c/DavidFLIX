@@ -63,7 +63,12 @@ const Navbar = () => {
 					className='mx-2 size-8 rounded-sm'
 					onError={(e) => (e.currentTarget.src = "/avatar1.svg")}
 				/>
-				<button className='btn-icon border-transparent' onClick={logout} aria-label='Sign out' title='Sign out'>
+				<button
+					className='btn-icon hidden border-transparent sm:inline-flex'
+					onClick={logout}
+					aria-label='Sign out'
+					title='Sign out'
+				>
 					<Icon name='logout' />
 				</button>
 				<button
@@ -93,6 +98,13 @@ const Navbar = () => {
 							{link.label}
 						</Link>
 					))}
+					<button
+						onClick={logout}
+						className='flex w-full items-center gap-2 px-4 py-3 text-left font-semibold text-ink-body hover:bg-surface-raised'
+					>
+						<Icon name='logout' size={20} />
+						Sign out
+					</button>
 				</nav>
 			)}
 		</header>
