@@ -10,11 +10,11 @@ const Logo = ({ to = "/", size = "md", compact = false }) => {
 	const showDarkAt = compact ? "dark:sm:block" : "dark:min-[380px]:block";
 
 	return (
-		<Link to={to} className='flex shrink-0 items-center gap-2' aria-label='DavidFLIX home'>
+		<Link to={to} className='flex shrink-0 items-center gap-2' aria-label='WorldFLIX home'>
 			<img src='/logo-mark.svg' alt='' className={markClass} />
 			{/* Ink wordmark on light surfaces, off-white wordmark inside any .iwd-dark scope. */}
-			<img src='/logo-light.svg' alt='DavidFLIX' className={`${wordClass} hidden w-auto ${showAt} dark:!hidden`} />
-			<img src='/logo.svg' alt='DavidFLIX' className={`${wordClass} hidden w-auto ${showDarkAt}`} />
+			<img src='/logo-light.svg' alt='WorldFLIX' className={`${wordClass} hidden w-auto ${showAt} dark:!hidden`} />
+			<img src='/logo.svg' alt='WorldFLIX' className={`${wordClass} hidden w-auto ${showDarkAt}`} />
 		</Link>
 	);
 };

@@ -126,7 +126,7 @@ export async function forgotPassword(req, res) {
         const resetUrl = `${ENV_VAR.CLIENT_URL}/reset-password/${resetToken}`;
         await sendEmail({
             to: user.email,
-            subject: 'Reset your DavidFLIX password',
+            subject: 'Reset your WorldFLIX password',
             text: `Hi ${user.username},
 
 Use this link to choose a new password. It expires in 1 hour.

@@ -20,7 +20,7 @@ const LoginPage = () => {
 			title='Sign in'
 			footer={
 				<>
-					New to DavidFLIX?{" "}
+					New to WorldFLIX?{" "}
 					<Link to={"/signup"} className='font-semibold text-link hover:text-link-hover'>
 						Create an account
 					</Link>

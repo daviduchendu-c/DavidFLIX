@@ -1,4 +1,4 @@
-# DavidFLIX
+# WorldFLIX
 
 Browse trending movies and TV shows, watch trailers, and search titles and
 people. A MERN app (MongoDB, Express 5, React 18, Node) on top of the
@@ -19,7 +19,7 @@ SMTP_HOST=smtp.example.com                  # leave unset locally: reset emails 
 SMTP_PORT=587
 SMTP_USER=your_smtp_user
 SMTP_PASS=your_smtp_password
-EMAIL_FROM=DavidFLIX <no-reply@example.com>
+EMAIL_FROM=WorldFLIX <no-reply@example.com>
 ```
 
 ## Run it locally

@@ -18,8 +18,8 @@ const Footer = () => {
 				<div>
 					<div className='flex items-center gap-3'>
 						<img src='/logo-mark.svg' alt='' className='size-8' />
-						<img src='/logo-light.svg' alt='DavidFLIX' className='h-4 dark:hidden' />
-						<img src='/logo.svg' alt='DavidFLIX' className='hidden h-4 dark:block' />
+						<img src='/logo-light.svg' alt='WorldFLIX' className='h-4 dark:hidden' />
+						<img src='/logo.svg' alt='WorldFLIX' className='hidden h-4 dark:block' />
 					</div>
 				</div>
 

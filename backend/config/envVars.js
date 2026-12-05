@@ -13,5 +13,5 @@ export const ENV_VAR = {
     SMTP_PORT: process.env.SMTP_PORT || 587,
     SMTP_USER: process.env.SMTP_USER,
     SMTP_PASS: process.env.SMTP_PASS,
-    EMAIL_FROM: process.env.EMAIL_FROM || 'DavidFLIX <no-reply@davidflix.app>',
+    EMAIL_FROM: process.env.EMAIL_FROM || 'WorldFLIX <no-reply@worldflix.app>',
 };

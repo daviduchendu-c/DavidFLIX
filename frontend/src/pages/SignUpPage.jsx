@@ -20,7 +20,7 @@ const SignUpPage = () => {
 
 	return (
 		<AuthLayout
-			eyebrow='Join DavidFLIX'
+			eyebrow='Join WorldFLIX'
 			title='Create your account'
 			footer={
 				<>

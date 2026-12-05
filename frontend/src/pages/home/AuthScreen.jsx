@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
 import Icon from "../../components/Icon";
@@ -13,7 +13,7 @@ const FEATURES = [
 		eyebrow: "01 · Search",
 		title: "Search movies, shows and people",
 		body: "Look up a film, a series or an actor. Results come straight from TMDB, with posters and release details.",
-		art: (showcase) => <SearchMock items={showcase} />,
+		art: (showcase) => <SearchPreview trending={showcase} />,
 	},
 	{
 		eyebrow: "02 · History",
@@ -24,7 +24,7 @@ const FEATURES = [
 	{
 		eyebrow: "03 · Anywhere",
 		title: "Trailers on any screen",
-		body: "DavidFLIX runs in the browser on your phone, tablet, laptop and TV. Sign in once and pick up where you left off.",
+		body: "WorldFLIX runs in the browser on your phone, tablet, laptop and TV. Sign in once and pick up where you left off.",
 		art: (showcase) => <DevicesMock items={showcase} />,
 	},
 ];
@@ -138,7 +138,7 @@ const AuthScreen = () => {
 					) : (
 						<img
 							src='/illustrations/screen.svg'
-							alt='DavidFLIX home screen on a TV'
+							alt='WorldFLIX home screen on a TV'
 							className='mx-auto w-full max-w-2xl pb-16'
 						/>
 					)}
@@ -179,38 +179,184 @@ const AuthScreen = () => {
 	);
 };
 
-// Shows real trending posters once the showcase has loaded, typed as if searched.
-function SearchMock({ items }) {
-	const picks = (items || []).filter((item) => item.poster).slice(0, 3);
-	const query = picks[0]?.title.toLowerCase() || "night drive";
+const PREVIEW_TABS = [
+	{ value: "movie", label: "Movies", placeholder: "Search for a movie" },
+	{ value: "tv", label: "TV shows", placeholder: "Search for a TV show" },
+	{ value: "person", label: "People", placeholder: "Search for an actor" },
+];
+
+// A working search for signed-out visitors: live results as they type, and
+// picking one asks them to create an account or sign in to watch it.
+function SearchPreview({ trending }) {
+	const [tab, setTab] = useState("movie");
+	const [term, setTerm] = useState("");
+	const [results, setResults] = useState(null); // null: show trending
+	const [loading, setLoading] = useState(false);
+	const [picked, setPicked] = useState(null);
+	const requestRef = useRef(null);
+
+	useEffect(() => {
+		const q = term.trim();
+		if (q.length < 2) {
+			requestRef.current?.abort();
+			setResults(null);
+			setLoading(false);
+			return;
+		}
+		const timer = setTimeout(async () => {
+			requestRef.current?.abort();
+			const controller = new AbortController();
+			requestRef.current = controller;
+			setLoading(true);
+			try {
+				const res = await axios.get(`/api/v1/public/search/${tab}/${encodeURIComponent(q)}`, {
+					signal: controller.signal,
+				});
+				setResults(res.data.content || []);
+			} catch (error) {
+				if (axios.isCancel(error)) return;
+				setResults([]);
+			} finally {
+				if (requestRef.current === controller) setLoading(false);
+			}
+		}, 280);
+		return () => clearTimeout(timer);
+	}, [term, tab]);
+
+	useEffect(() => () => requestRef.current?.abort(), []);
+
+	const trendingItems = (trending || [])
+		.filter((item) => item.poster)
+		.slice(0, 3)
+		.map((item) => ({ id: item.id, title: item.title, image: item.poster }));
+	const shown = results ?? trendingItems;
+	const placeholder = PREVIEW_TABS.find((t) => t.value === tab).placeholder;
 
 	return (
-		<div className='card p-6' aria-hidden='true'>
-			<div className='mb-5 flex gap-5 border-b border-line-subtle text-sm'>
-				<span className='tab tab-active'>Movies</span>
-				<span className='tab'>TV shows</span>
-				<span className='tab'>People</span>
+		<div className='card relative overflow-hidden p-6'>
+			<div className='mb-5 flex gap-5 border-b border-line-subtle text-sm' role='tablist' aria-label='Search category'>
+				{PREVIEW_TABS.map((t) => (
+					<button
+						key={t.value}
+						type='button'
+						role='tab'
+						aria-selected={tab === t.value}
+						className={`tab ${tab === t.value ? "tab-active" : ""}`}
+						onClick={() => setTab(t.value)}
+					>
+						{t.label}
+					</button>
+				))}
 			</div>
-			<div className='flex items-center gap-2 rounded-md border border-azure bg-surface-sunken px-3.5 py-3'>
-				<Icon name='search' size={20} className='text-ink-faint' />
-				<span className='truncate text-ink-strong'>{query}</span>
-				<span className='ml-0.5 h-5 w-px shrink-0 animate-pulse bg-azure' />
-			</div>
-			<div className='mt-5 grid grid-cols-3 gap-3'>
-				{picks.length
-					? picks.map((item) => (
-							<div key={item.id} className='min-w-0'>
-								<img
-									src={"https://image.tmdb.org/t/p/w342" + item.poster}
-									alt=''
-									loading='lazy'
-									className='aspect-[2/3] w-full rounded-sm border border-line-subtle object-cover'
-								/>
-								<p className='mt-2 truncate text-sm font-semibold text-ink-body'>{item.title}</p>
-							</div>
+
+			<form className='relative' role='search' onSubmit={(e) => e.preventDefault()}>
+				<label htmlFor='preview-search' className='sr-only'>
+					{placeholder}
+				</label>
+				<Icon
+					name='search'
+					size={20}
+					className='pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-faint'
+				/>
+				<input
+					id='preview-search'
+					type='search'
+					value={term}
+					onChange={(e) => setTerm(e.target.value)}
+					onKeyDown={(e) => e.key === "Escape" && setTerm("")}
+					placeholder={placeholder}
+					autoComplete='off'
+					className='field pl-11 pr-11 [&::-webkit-search-cancel-button]:hidden'
+				/>
+				{loading ? (
+					<span
+						className='absolute right-3.5 top-1/2 size-5 -translate-y-1/2 animate-spin rounded-full border-2 border-line border-t-azure'
+						aria-hidden='true'
+					/>
+				) : (
+					term && (
+						<button
+							type='button'
+							onClick={() => setTerm("")}
+							className='absolute right-2 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-sm text-ink-faint hover:text-ink-strong'
+							aria-label='Clear search'
+						>
+							<Icon name='close' size={20} />
+						</button>
+					)
+				)}
+			</form>
+
+			<p className='mt-4 text-sm text-ink-faint' aria-live='polite'>
+				{results === null
+					? "Trending now. Try a title you love."
+					: results.length
+						? "Pick one to start watching."
+						: `No matches for “${term.trim()}”.`}
+			</p>
+
+			<div className={`mt-3 grid grid-cols-3 gap-3 transition-opacity duration-fast ${loading ? "opacity-60" : ""}`}>
+				{shown.length
+					? shown.slice(0, 3).map((item) => (
+							<button
+								key={item.id}
+								type='button'
+								onClick={() => setPicked(item)}
+								className='group min-w-0 rounded-sm text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azure'
+							>
+								<div className='overflow-hidden rounded-sm border border-line-subtle'>
+									<img
+										src={"https://image.tmdb.org/t/p/w342" + item.image}
+										alt=''
+										loading='lazy'
+										className='aspect-[2/3] w-full object-cover transition-transform duration-slow ease-out group-hover:scale-105'
+									/>
+								</div>
+								<p className='mt-2 truncate text-sm font-semibold text-ink-body group-hover:text-ink-strong'>
+									{item.title}
+								</p>
+								{(item.year || item.department) && (
+									<p className='truncate text-xs text-ink-faint'>{item.year || item.department}</p>
+								)}
+							</button>
 					  ))
-					: [0, 1, 2].map((i) => <div key={i} className='shimmer aspect-[2/3] rounded-sm' />)}
+					: results === null && [0, 1, 2].map((i) => <div key={i} className='shimmer aspect-[2/3] rounded-sm' />)}
 			</div>
+
+			{picked && (
+				<div
+					className='absolute inset-0 z-10 flex items-center justify-center bg-surface-card/85 p-6 backdrop-blur-sm'
+					role='dialog'
+					aria-label={`Sign up to watch ${picked.title}`}
+					onKeyDown={(e) => e.key === "Escape" && setPicked(null)}
+				>
+					<div className='flex max-w-xs flex-col items-center text-center'>
+						<img
+							src={"https://image.tmdb.org/t/p/w185" + picked.image}
+							alt=''
+							className='mb-4 aspect-[2/3] w-20 rounded-sm object-cover shadow-md'
+						/>
+						<p className='font-expanded text-lg font-bold text-ink-strong'>Watch {picked.title}</p>
+						<p className='mt-1 text-sm text-ink-body'>Create a free account to play trailers and save your searches.</p>
+						<div className='mt-5 flex w-full flex-col gap-2'>
+							<Link to='/signup' className='btn-primary' autoFocus>
+								Create account
+								<Icon name='arrow_forward' size={18} />
+							</Link>
+							<Link to='/login' className='btn-ghost'>
+								Sign in
+							</Link>
+						</div>
+						<button
+							type='button'
+							onClick={() => setPicked(null)}
+							className='mt-3 text-sm font-semibold text-ink-faint hover:text-ink-strong'
+						>
+							Keep browsing
+						</button>
+					</div>
+				</div>
+			)}
 		</div>
 	);
 }
@@ -220,7 +366,7 @@ function SearchMock({ items }) {
 function DevicesMock({ items }) {
 	const art = (items || []).filter((item) => item.backdrop && item.poster);
 	if (art.length < 7) {
-		return <img src='/illustrations/devices.svg' alt='DavidFLIX on a laptop, tablet and phone' className='w-full' />;
+		return <img src='/illustrations/devices.svg' alt='WorldFLIX on a laptop, tablet and phone' className='w-full' />;
 	}
 	const [hero, tablet, phone, ...row] = art;
 	const backdrop = (path) => "https://image.tmdb.org/t/p/w780" + path;
@@ -232,7 +378,7 @@ function DevicesMock({ items }) {
 	);
 
 	return (
-		<div className='relative mx-auto aspect-[5/4] w-full max-w-xl' role='img' aria-label='DavidFLIX on a laptop, tablet and phone'>
+		<div className='relative mx-auto aspect-[5/4] w-full max-w-xl' role='img' aria-label='WorldFLIX on a laptop, tablet and phone'>
 			{/* laptop */}
 			<div className='absolute left-[10%] top-[4%] w-[78%]'>
 				<div className='rounded-t-xl border-[6px] border-b-0 border-navy bg-navy shadow-lg'>

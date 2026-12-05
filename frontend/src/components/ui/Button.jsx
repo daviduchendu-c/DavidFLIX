@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-// DavidFLIX port of the IWD LABS <Button> (IWD LABS Design System/components/core/Button.jsx).
+// WorldFLIX port of the IWD LABS <Button> (IWD LABS Design System/components/core/Button.jsx).
 // Same API — variant, size, icon, fullWidth — styled by the .btn-* classes in index.css.
 // Adds `to` (in-app route) and `href` (external link) so a link can look like a button.
 //

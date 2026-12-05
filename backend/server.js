@@ -17,6 +17,9 @@ const app = express();
 const PORT = ENV_VAR.PORT;
 const __dirname = path.resolve();
 
+// Behind Vercel's proxy, so req.ip is the visitor (used by the public search limit).
+if (process.env.VERCEL) app.set('trust proxy', 1);
+
 app.use(express.json());
 app.use(cookieParser());
 

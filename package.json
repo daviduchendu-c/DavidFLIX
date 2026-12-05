@@ -1,7 +1,7 @@
 {
-  "name": "davidflix",
+  "name": "worldflix",
   "version": "1.0.0",
-  "description": "DavidFLIX - a MERN movie and TV streaming app built on TMDB",
+  "description": "WorldFLIX - a MERN movie and TV streaming app built on TMDB",
   "main": "backend/server.js",
   "scripts": {
     "dev": "node --watch backend/server.js",
